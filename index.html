@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手機訂菜單（客製化計價版＋團購彙整）</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 110px;
+            color: #333;
+        }
+        h2 {
+            text-align: center;
+            margin: 8px 0 16px;
+            font-size: 22px;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            flex: 1 1 auto;
+            min-width: 72px;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 10px;
+            background: #e2e8f0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            background: #e65100;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(230, 81, 0, 0.25);
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #e65100;
+            margin: 14px 0 8px 4px;
+        }
+        .menu-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .item-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .item-desc {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .item-price {
+            font-size: 16px;
+            color: #e65100;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+        .btn-add {
+            background: #e65100;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+        .note-box, .cart-section, .summary-section {
+            margin-top: 16px;
+            background: #fff;
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .note-box label, .summary-section label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .note-box input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .cart-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 6px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-detail { font-size: 13px; color: #555; margin-top: 3px; line-height: 1.4; }
+        .btn-del {
+            background: #ffebee;
+            color: #d32f2f;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .summary-textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .summary-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-secondary {
+            flex: 1;
+            background: #475569;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-primary-small {
+            flex: 1;
+            background: #e65100;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .summary-result {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .footer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+        .total-text { font-size: 16px; font-weight: bold; white-space: nowrap; }
+        .total-price { color: #d32f2f; font-size: 20px; }
+        .footer-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-submit {
+            background: #06c755;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-sheet {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 18px 18px 0 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .modal-title { font-size: 20px; font-weight: bold; }
+        .btn-close {
+            background: none; border: none; font-size: 24px; color: #888; cursor: pointer;
+        }
+        .option-group { margin-bottom: 16px; }
+        .option-label {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chip {
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            background: #f8fafc;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .chip.selected {
+            background: #fff3e0;
+            border-color: #e65100;
+            color: #e65100;
+            font-weight: bold;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .btn-confirm {
+            width: 100%;
+            background: #e65100;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🍱 今日點餐表</h2>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('pot')">🍲 鍋類</button>
+        <button class="tab-btn" onclick="switchTab('bento')">🍱 便當</button>
+        <button class="tab-btn" onclick="switchTab('side')">🥗 小菜</button>
+        <button class="tab-btn" onclick="switchTab('summary')">📋 團購彙整</button>
+    </div>
+
+    <div id="order-view">
+        <div id="menu-list"></div>
+
+        <div class="note-box">
+            <label for="customer-name">訂購人姓名</label>
+            <input type="text" id="customer-name" placeholder="請輸入你的名字（例如：王小明）">
+        </div>
+
+        <div class="cart-section">
+            <div class="cart-title">🛒 已選餐點 (<span id="cart-count">0</span>)</div>
+            <div id="cart-list" style="color:#888; font-size:14px;">尚未點選任何餐點</div>
+        </div>
+    </div>
+
+    <div id="summary-view" style="display:none;">
+        <div class="summary-section" style="margin-top:0;">
+            <label for="paste-area">貼上 LINE 群組內大家的【訂餐明細】</label>
+            <textarea id="paste-area" class="summary-textarea" placeholder="可以直接整段貼上多位同事的訂餐訊息，例如：&#10;【訂餐明細】王小明&#10;1. [鍋類] 雪花牛 ($220)&#10;   └ 韓式泡菜 / 飯&#10;----------------&#10;總金額：$220"></textarea>
+            <div class="summary-actions">
+                <button class="btn-primary-small" onclick="summarizeOrders()">開始彙整計算</button>
+                <button class="btn-secondary" onclick="copySummary()">複製彙整結果</button>
+                <button class="btn-secondary" style="background:#94a3b8;" onclick="clearSummary()">清空</button>
+            </div>
+            <div id="summary-result" class="summary-result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="total-text">總計：<span class="total-price" id="total-price">$0</span></div>
+        <div class="footer-btns">
+            <button class="btn-submit" onclick="copyOrder()">複製訂單</button>
+            <button class="btn-sheet" id="btn-sheet" onclick="submitToSheet()">送出團購單</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-item-name">餐點名稱</span>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <!-- 肉品選擇（僅特定便當顯示） -->
+            <div class="option-group" id="meat-group">
+                <span class="option-label">選擇主餐肉品</span>
+                <div class="chip-group" id="meat-options"></div>
+            </div>
+
+            <!-- 口味／湯頭選擇 -->
+            <div class="option-group" id="flavor-group">
+                <span class="option-label" id="flavor-label">選擇口味／湯頭</span>
+                <div class="chip-group" id="flavor-options"></div>
+            </div>
+
+            <!-- 附餐／主食選擇 -->
+            <div class="option-group" id="staple-group">
+                <span class="option-label" id="staple-label">附餐選擇</span>
+                <div class="chip-group" id="staple-options"></div>
+            </div>
+
+            <!-- 備註 -->
+            <div class="option-group">
+                <label class="option-label" for="item-note">備註（選填）</label>
+                <input type="text" id="item-note" class="modal-input" placeholder="例如：不加蔥、小辣、菜多">
+            </div>
+
+            <button class="btn-confirm" id="btn-confirm" onclick="addToCart()">加入訂單</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- 0. Google Apps Script 網址設定（部署完成後貼到下方引號內） --- */
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzHelpFM9ncGJGADXr8XZiipVIaEN3IeCkZCMJ4AtKP127Bf_bHQ6GAE8XbUvTFVRJI/exec";
+
+        /* --- 1. 菜單與計價設定區 --- */
+        const potFlavors = [
+            { name: "藥膳", surcharge: 0 },
+            { name: "味噌", surcharge: 0 },
+            { name: "麻辣", surcharge: 0 },
+            { name: "柴魚", surcharge: 0 },
+            { name: "沙茶", surcharge: 0 },
+            { name: "韓式泡菜", surcharge: 30 },
+            { name: "肉骨茶", surcharge: 60 }
+        ];
+
+        const potStapleOptions = [
+            { name: "不要附餐", surcharge: 0 },
+            { name: "飯", surcharge: 0 },
+            { name: "半飯", surcharge: 0 },
+            { name: "冬粉", surcharge: 0 },
+            { name: "意麵", surcharge: 10 },
+            { name: "拉麵", surcharge: 10 }
+        ];
+
+        const bentoStapleOptions = [
+            { name: "飯", surcharge: 0 },
+            { name: "半飯", surcharge: 0 },
+            { name: "飯換冬粉", surcharge: 0 },
+            { name: "不要飯", surcharge: 0 }
+        ];
+
+        const menuData = {
+            pot: [
+                { id: "p1", name: "雪花牛", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 190, hasMeat: false, flavors: potFlavors },
+                { id: "p2", name: "低脂牛", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 180, hasMeat: false, flavors: potFlavors },
+                { id: "p3", name: "澳洲羊", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 180, hasMeat: false, flavors: potFlavors },
+                { id: "p4", name: "鱸魚片", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 170, hasMeat: false, flavors: potFlavors },
+                { id: "p5", name: "豬腿肉", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 140, hasMeat: false, flavors: potFlavors },
+                { id: "p6", name: "豆腐鍋", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 130, hasMeat: false, flavors: potFlavors },
+                { id: "p7", name: "素食鍋", desc: "可選湯底（韓式泡菜 +$30、肉骨茶 +$60）與附餐", basePrice: 130, hasMeat: false, flavors: potFlavors },
+
+                /* --- 鍋燒系列 --- */
+                { id: "g1", subGroup: "鍋燒系列", isGuoshao: true, name: "肉骨茶鍋燒", desc: "可選附餐（不要附餐／飯／冬粉／意麵+$10／拉麵+$10）", basePrice: 120, hasMeat: false, flavors: [{ name: "肉骨茶", surcharge: 0 }] },
+                { id: "g2", subGroup: "鍋燒系列", isGuoshao: true, name: "柴魚鍋燒", desc: "可選附餐（不要附餐／飯／冬粉／意麵+$10／拉麵+$10）", basePrice: 100, hasMeat: false, flavors: [{ name: "柴魚", surcharge: 0 }] },
+                { id: "g3", subGroup: "鍋燒系列", isGuoshao: true, name: "泡菜鍋燒", desc: "可選附餐（不要附餐／飯／冬粉／意麵+$10／拉麵+$10）", basePrice: 120, hasMeat: false, flavors: [{ name: "泡菜", surcharge: 0 }] },
+
+                /* --- 鍋物單點 --- */
+                { id: "a1", subGroup: "鍋物單點", name: "雪花牛", desc: "單點配料", basePrice: 90, hasMeat: false, flavors: [] },
+                { id: "a2", subGroup: "鍋物單點", name: "鱸魚片", desc: "單點配料", basePrice: 80, hasMeat: false, flavors: [] },
+                { id: "a3", subGroup: "鍋物單點", name: "低脂牛", desc: "單點配料", basePrice: 60, hasMeat: false, flavors: [] },
+                { id: "a4", subGroup: "鍋物單點", name: "豬後腿", desc: "單點配料", basePrice: 50, hasMeat: false, flavors: [] },
+                { id: "a5", subGroup: "鍋物單點", name: "季節時蔬", desc: "單點配料", basePrice: 30, hasMeat: false, flavors: [] },
+                { id: "a6", subGroup: "鍋物單點", name: "高麗菜", desc: "單點配料", basePrice: 30, hasMeat: false, flavors: [] },
+                { id: "a7", subGroup: "鍋物單點", name: "蛋", desc: "單點配料", basePrice: 15, hasMeat: false, flavors: [] },
+                { id: "a8", subGroup: "鍋物單點", name: "豆包", desc: "單點配料", basePrice: 20, hasMeat: false, flavors: [] },
+                { id: "a9", subGroup: "鍋物單點", name: "豆腐", desc: "單點配料", basePrice: 20, hasMeat: false, flavors: [] },
+                { id: "a10", subGroup: "鍋物單點", name: "豆皮", desc: "單點配料", basePrice: 20, hasMeat: false, flavors: [] }
+            ],
+            bento: [
+                { id: "b1", name: "三杯紹興雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "三杯紹興", surcharge: 0 }] },
+                { id: "b2", name: "黃檸青梅雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "黃檸青梅", surcharge: 0 }] },
+                { id: "b3", name: "肉骨茶軟骨便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "肉骨茶軟骨", surcharge: 0 }] },
+                { id: "b4", name: "今日特餐", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "今日特餐", surcharge: 0 }] },
+                { id: "b5", name: "冷豆腐便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "冷豆腐", surcharge: 0 }] },
+                { id: "b6", name: "三杯豆包便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "三杯豆包", surcharge: 0 }] },
+                { id: "b7", name: "炸豬排便當", desc: "固定主餐", basePrice: 130, hasMeat: false, flavors: [{ name: "炸豬排", surcharge: 0 }] },
+                { id: "b8", name: "烤鮭魚便當", desc: "固定主餐", basePrice: 180, hasMeat: false, flavors: [{ name: "烤鮭魚", surcharge: 0 }] },
+                { id: "b9", name: "鱸魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "鱸魚", surcharge: 0 }] },
+                { id: "b10", name: "鯖魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "鯖魚", surcharge: 0 }] },
+                {
+                    id: "b11",
+                    name: "招牌麻辣便當",
+                    desc: "可選雪花牛$140／低脂牛$130／雞腿排$110／豬肉片$110，依肉品不同計價",
+                    basePrice: 110,
+                    hasMeat: true,
+                    meatPrices: { "豬肉片": 0, "雞腿排": 0, "低脂牛": 20, "雪花牛": 30 },
+                    flavors: [{ name: "招牌麻辣", surcharge: 0 }]
+                },
+                {
+                    id: "b12",
+                    name: "韓式泡菜便當",
+                    desc: "可選雪花牛$140／低脂牛$130／雞腿排$110／豬肉片$110，依肉品不同計價",
+                    basePrice: 110,
+                    hasMeat: true,
+                    meatPrices: { "豬肉片": 0, "雞腿排": 0, "低脂牛": 20, "雪花牛": 30 },
+                    flavors: [{ name: "韓式泡菜", surcharge: 0 }]
+                },
+                {
+                    id: "b13",
+                    name: "原味便當",
+                    desc: "可選雪花牛$130／低脂牛$120／雞腿排$100／豬肉片$100，依肉品不同計價",
+                    basePrice: 100,
+                    hasMeat: true,
+                    meatPrices: { "豬肉片": 0, "雞腿排": 0, "低脂牛": 20, "雪花牛": 30 },
+                    flavors: [{ name: "原味", surcharge: 0 }]
+                },
+
+                /* --- 便當主餐加購單點 --- */
+                { id: "m1", subGroup: "便當主餐加購單點", name: "加購鯖魚", desc: "主餐加購", basePrice: 100, hasMeat: false, flavors: [] },
+                { id: "m2", subGroup: "便當主餐加購單點", name: "加購鱸魚", desc: "主餐加購", basePrice: 100, hasMeat: false, flavors: [] },
+                { id: "m3", subGroup: "便當主餐加購單點", name: "加購炸豬排", desc: "主餐加購", basePrice: 70, hasMeat: false, flavors: [] },
+                { id: "m4", subGroup: "便當主餐加購單點", name: "加購雪花牛", desc: "主餐加購", basePrice: 70, hasMeat: false, flavors: [] },
+                { id: "m5", subGroup: "便當主餐加購單點", name: "加購肉骨茶", desc: "主餐加購", basePrice: 60, hasMeat: false, flavors: [] },
+                { id: "m6", subGroup: "便當主餐加購單點", name: "加購低脂牛", desc: "主餐加購", basePrice: 60, hasMeat: false, flavors: [] },
+                { id: "m7", subGroup: "便當主餐加購單點", name: "加購雞腿", desc: "主餐加購", basePrice: 50, hasMeat: false, flavors: [] },
+                { id: "m8", subGroup: "便當主餐加購單點", name: "加購豬肉片", desc: "主餐加購", basePrice: 50, hasMeat: false, flavors: [] },
+                { id: "m9", subGroup: "便當主餐加購單點", name: "加購水煮蛋", desc: "主餐加購", basePrice: 15, hasMeat: false, flavors: [] },
+                { id: "m10", subGroup: "便當主餐加購單點", name: "加購煎蛋", desc: "主餐加購", basePrice: 15, hasMeat: false, flavors: [] }
+            ],
+            side: [
+                { id: "s1", name: "紫菜蛋花湯", desc: "湯", basePrice: 30, hasMeat: false, flavors: [] },
+                { id: "s2", name: "肉骨茶軟骨湯", desc: "湯", basePrice: 60, hasMeat: false, flavors: [] },
+                { id: "s3", name: "鱸魚湯", desc: "湯", basePrice: 100, hasMeat: false, flavors: [] },
+                { id: "s4", name: "韓式泡菜", desc: "開胃小菜", basePrice: 30, hasMeat: false, flavors: [] },
+                { id: "s5", name: "胡麻豆腐", desc: "開胃小菜", basePrice: 30, hasMeat: false, flavors: [] },
+                { id: "s6", name: "素香菇冬粉$50", desc: "冬粉", basePrice: 50, hasMeat: false, flavors: [] },
+                { id: "s7", name: "素香菇冬粉$20", desc: "冬粉", basePrice: 20, hasMeat: false, flavors: [] }
+            ]
+        };
+
+        const meatList = ["豬肉片", "雞腿排", "低脂牛", "雪花牛"];
+
+        let currentTab = "pot";
+        let cart = [];
+        let selectedItem = null;
+        let selectedMeat = "";
+        let selectedFlavorObj = null;
+        let selectedStapleObj = null;
+        let lastSummaryText = "";
+
+        function calcItemPrice(item, meat, flavorObj, stapleObj) {
+            let price = item.basePrice || 0;
+            if (item.hasMeat && item.meatPrices && meat) {
+                price += item.meatPrices[meat] || 0;
+            }
+            if (flavorObj) {
+                price += flavorObj.surcharge || 0;
+            }
+            if (stapleObj) {
+                price += stapleObj.surcharge || 0;
+            }
+            return price;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabOrder = ["pot", "bento", "side", "summary"];
+            document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
+                btn.classList.toggle("active", tabOrder[idx] === tab);
+            });
+
+            if (tab === "summary") {
+                document.getElementById("order-view").style.display = "none";
+                document.getElementById("summary-view").style.display = "block";
+            } else {
+                document.getElementById("order-view").style.display = "block";
+                document.getElementById("summary-view").style.display = "none";
+                renderMenu();
+            }
+        }
+
+        function renderMenu() {
+            const container = document.getElementById("menu-list");
+            container.innerHTML = "";
+            let lastSubGroup = "";
+
+            menuData[currentTab].forEach((item, idx) => {
+                if (item.subGroup && item.subGroup !== lastSubGroup) {
+                    lastSubGroup = item.subGroup;
+                    container.innerHTML += `<div class="section-title">▌${item.subGroup}</div>`;
+                }
+                const priceHint = item.hasMeat ? `起 $${item.basePrice}` : `$${item.basePrice}`;
+                const isSimpleAdd = (currentTab === "side") || (item.subGroup === "鍋物單點") || (item.subGroup === "便當主餐加購單點");
+                const btnText = isSimpleAdd ? "加入" : "選配";
+                container.innerHTML += `
+                    <div class="menu-item">
+                        <div>
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-desc">${item.desc}</div>
+                            <div class="item-price">${priceHint}</div>
+                        </div>
+                        <button class="btn-add" onclick="openModal('${currentTab}', ${idx})">${btnText}</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openModal(category, idx) {
+            const item = menuData[category][idx];
+            selectedItem = { ...item, category };
+            document.getElementById("item-note").value = "";
+
+            const isSimpleAddon = (item.subGroup === "鍋物單點") || (item.subGroup === "便當主餐加購單點");
+            const isGuoshao = !!item.isGuoshao;
+
+            selectedMeat = item.hasMeat ? meatList[0] : "";
+            const meatGroup = document.getElementById("meat-group");
+            if (item.hasMeat) {
+                meatGroup.style.display = "block";
+                renderMeatChips();
+            } else {
+                meatGroup.style.display = "none";
+            }
+
+            const flavorGroup = document.getElementById("flavor-group");
+            if (!isSimpleAddon && !isGuoshao && item.flavors && item.flavors.length > 0) {
+                selectedFlavorObj = item.flavors[0];
+                document.getElementById("flavor-label").innerText = category === "pot" ? "選擇湯頭／口味" : "口味";
+                flavorGroup.style.display = item.flavors.length > 1 || category === "pot" ? "block" : "none";
+                renderFlavorChips();
+            } else {
+                selectedFlavorObj = isGuoshao && item.flavors && item.flavors[0] ? item.flavors[0] : null;
+                flavorGroup.style.display = "none";
+            }
+
+            const stapleGroup = document.getElementById("staple-group");
+            if (!isSimpleAddon && (category === "pot" || category === "bento")) {
+                const isPotStyle = (category === "pot");
+                const list = isPotStyle ? potStapleOptions : bentoStapleOptions;
+                selectedStapleObj = list[isPotStyle ? 1 : 0];
+                document.getElementById("staple-label").innerText = isPotStyle ? "附餐選擇" : "主食選擇";
+                stapleGroup.style.display = "block";
+                renderStapleChips(list);
+            } else {
+                selectedStapleObj = null;
+                stapleGroup.style.display = "none";
+            }
+
+            updateModalHeaderAndButton();
+            document.getElementById("modal").classList.add("show");
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.remove("show");
+        }
+
+        function updateModalHeaderAndButton() {
+            const unitPrice = calcItemPrice(selectedItem, selectedMeat, selectedFlavorObj, selectedStapleObj);
+            document.getElementById("modal-item-name").innerText = `${selectedItem.name}（$${unitPrice}）`;
+            document.getElementById("btn-confirm").innerText = `加入訂單（$${unitPrice}）`;
+        }
+
+        function renderMeatChips() {
+            const container = document.getElementById("meat-options");
+            container.innerHTML = "";
+            meatList.forEach(meat => {
+                const diff = selectedItem.meatPrices[meat] || 0;
+                const diffText = diff > 0 ? ` +$${diff}` : "";
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (meat === selectedMeat ? " selected" : "");
+                btn.innerText = `${meat}${diffText}`;
+                btn.onclick = () => {
+                    selectedMeat = meat;
+                    renderMeatChips();
+                    updateModalHeaderAndButton();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderFlavorChips() {
+            const container = document.getElementById("flavor-options");
+            container.innerHTML = "";
+            selectedItem.flavors.forEach(fl => {
+                const diffText = fl.surcharge > 0 ? ` +$${fl.surcharge}` : "";
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedFlavorObj && fl.name === selectedFlavorObj.name ? " selected" : "");
+                btn.innerText = `${fl.name}${diffText}`;
+                btn.onclick = () => {
+                    selectedFlavorObj = fl;
+                    renderFlavorChips();
+                    updateModalHeaderAndButton();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStapleChips(list) {
+            const container = document.getElementById("staple-options");
+            container.innerHTML = "";
+            list.forEach(st => {
+                const diffText = st.surcharge > 0 ? ` +$${st.surcharge}` : "";
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedStapleObj && st.name === selectedStapleObj.name ? " selected" : "");
+                btn.innerText = `${st.name}${diffText}`;
+                btn.onclick = () => {
+                    selectedStapleObj = st;
+                    renderStapleChips(list);
+                    updateModalHeaderAndButton();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function addToCart() {
+            const note = document.getElementById("item-note").value.trim();
+            const unitPrice = calcItemPrice(selectedItem, selectedMeat, selectedFlavorObj, selectedStapleObj);
+            const catMap = {
+                pot: selectedItem.subGroup || "鍋類",
+                bento: selectedItem.subGroup || "便當類",
+                side: "小菜"
+            };
+            const catLabel = catMap[selectedItem.category] || "單點";
+
+            cart.push({
+                name: selectedItem.name,
+                category: catLabel,
+                price: unitPrice,
+                meat: selectedItem.hasMeat ? selectedMeat : "",
+                flavor: selectedFlavorObj ? selectedFlavorObj.name : "",
+                staple: selectedStapleObj ? selectedStapleObj.name : "",
+                note
+            });
+            closeModal();
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function renderCart() {
+            const listEl = document.getElementById("cart-list");
+            const countEl = document.getElementById("cart-count");
+            const totalEl = document.getElementById("total-price");
+
+            countEl.innerText = cart.length;
+            if (cart.length === 0) {
+                listEl.innerHTML = `<span style="color:#888;">尚未點選任何餐點</span>`;
+                totalEl.innerText = "$0";
+                return;
+            }
+
+            let total = 0;
+            listEl.innerHTML = "";
+            cart.forEach((item, idx) => {
+                total += item.price;
+                const details = [item.meat, item.flavor, item.staple].filter(Boolean).join(" / ");
+                const noteText = item.note ? `備註：${item.note}` : "";
+                const fullDetail = [details, noteText].filter(Boolean).join("｜");
+
+                listEl.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>[${item.category}] ${item.name} - $${item.price}</strong>
+                            ${fullDetail ? `<div class="cart-detail">${fullDetail}</div>` : ""}
+                        </div>
+                        <button class="btn-del" onclick="removeFromCart(${idx})">刪除</button>
+                    </div>
+                `;
+            });
+            totalEl.innerText = "$" + total;
+        }
+
+        function buildOrderText() {
+            const name = document.getElementById("customer-name").value.trim() || "未填寫姓名";
+            let orderText = `【訂餐明細】${name}\n`;
+            let total = 0;
+
+            cart.forEach((item, idx) => {
+                total += item.price;
+                const details = [item.meat, item.flavor, item.staple].filter(Boolean).join(" / ");
+                const noteText = item.note ? `備註：${item.note}` : "";
+                const lineDetail = [details, noteText].filter(Boolean).join(" / ");
+                orderText += `${idx + 1}. [${item.category}] ${item.name} ($${item.price})\n`;
+                if (lineDetail) orderText += `   └ ${lineDetail}\n`;
+            });
+            orderText += `----------------\n總金額：$${total}`;
+            return { name, total, orderText };
+        }
+
+        function copyOrder() {
+            if (cart.length === 0) {
+                alert("你還沒點任何餐點喔！");
+                return;
+            }
+            const { orderText } = buildOrderText();
+            navigator.clipboard.writeText(orderText).then(() => {
+                alert("訂單已複製！可以直接貼到 LINE 傳送：\n\n" + orderText);
+            }).catch(() => {
+                prompt("請手動複製以下訂單：", orderText);
+            });
+        }
+
+        /* --- 2. 送出到 Google Sheets (GAS) --- */
+        async function submitToSheet() {
+            if (cart.length === 0) {
+                alert("你還沒點任何餐點喔！");
+                return;
+            }
+            if (!GAS_WEB_APP_URL) {
+                alert("尚未設定 Google Sheets 網址（GAS_WEB_APP_URL），請先改用「複製訂單」貼到 LINE 群組。");
+                return;
+            }
+            const nameInput = document.getElementById("customer-name").value.trim();
+            if (!nameInput) {
+                alert("請先填寫「訂購人姓名」再送出喔！");
+                document.getElementById("customer-name").focus();
+                return;
+            }
+
+            const btn = document.getElementById("btn-sheet");
+            btn.disabled = true;
+            btn.innerText = "送出中...";
+
+            const payload = {
+                name: nameInput,
+                total: cart.reduce((sum, item) => sum + item.price, 0),
+                items: cart
+            };
+
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                alert(`✅ 已送出「${nameInput}」的訂單（共 ${cart.length} 份，$${payload.total}）！`);
+                cart = [];
+                renderCart();
+            } catch (err) {
+                alert("送出失敗，請檢查網路或改用「複製訂單」貼到 LINE。");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "送出團購單";
+            }
+        }
+
+        /* --- 3. 團購明細貼上彙整 --- */
+        function summarizeOrders() {
+            const raw = document.getElementById("paste-area").value.trim();
+            const resultEl = document.getElementById("summary-result");
+            if (!raw) {
+                alert("請先貼上大家的【訂餐明細】內容！");
+                return;
+            }
+
+            const blocks = raw.split("【訂餐明細】").map(b => b.trim()).filter(Boolean);
+            const itemCounts = {};
+            const personTotals = [];
+            let grandTotal = 0;
+
+            blocks.forEach(block => {
+                const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+                if (lines.length === 0) return;
+
+                const personName = lines[0] || "未填寫姓名";
+                let personSum = 0;
+
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i];
+                    const itemMatch = line.match(/^\d+\.\s*\[[^\]]+\]\s*(.+?)\s*\(\$(\d+)\)$/);
+                    if (itemMatch) {
+                        const itemName = itemMatch[1].trim();
+                        const price = parseInt(itemMatch[2], 10);
+                        personSum += price;
+
+                        let detail = "";
+                        if (i + 1 < lines.length && lines[i + 1].startsWith("└")) {
+                            detail = lines[i + 1].replace(/^└\s*/, "").trim();
+                        }
+                        const key = detail ? `${itemName}（${detail}）` : itemName;
+                        itemCounts[key] = (itemCounts[key] || 0) + 1;
+                    }
+                }
+                grandTotal += personSum;
+                personTotals.push({ name: personName, total: personSum });
+            });
+
+            if (personTotals.length === 0) {
+                alert("無法辨識訂單格式，請確認貼上的文字包含「【訂餐明細】」。");
+                return;
+            }
+
+            let out = `📊 團購彙整結果（共 ${personTotals.length} 人）\n`;
+            out += `================\n【品項統計】\n`;
+            Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
+                out += `• ${k} × ${v}\n`;
+            });
+            out += `\n【個人金額】\n`;
+            personTotals.forEach(p => {
+                out += `• ${p.name}：$${p.total}\n`;
+            });
+            out += `================\n💰 總金額：$${grandTotal}`;
+
+            lastSummaryText = out;
+            resultEl.innerText = out;
+            resultEl.style.display = "block";
+        }
+
+        function copySummary() {
+            if (!lastSummaryText) {
+                alert("請先按「開始彙整計算」產生結果喔！");
+                return;
+            }
+            navigator.clipboard.writeText(lastSummaryText).then(() => {
+                alert("已複製彙整結果！");
+            }).catch(() => {
+                prompt("請手動複製以下彙整結果：", lastSummaryText);
+            });
+        }
+
+        function clearSummary() {
+            document.getElementById("paste-area").value = "";
+            document.getElementById("summary-result").style.display = "none";
+            lastSummaryText = "";
+        }
+
+        renderMenu();
+    </script>
+
+</body>
+</html>
