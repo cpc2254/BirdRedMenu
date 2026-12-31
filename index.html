@@ -146,11 +146,12 @@
         }
         .summary-actions {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             margin-top: 10px;
         }
         .btn-secondary {
-            flex: 1;
+            flex: 1 1 auto;
             background: #475569;
             color: #fff;
             border: none;
@@ -159,9 +160,10 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            white-space: nowrap;
         }
         .btn-primary-small {
-            flex: 1;
+            flex: 1 1 auto;
             background: #e65100;
             color: #fff;
             border: none;
@@ -170,6 +172,7 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            white-space: nowrap;
         }
         .summary-result {
             margin-top: 12px;
@@ -326,9 +329,10 @@
 
     <div id="summary-view" style="display:none;">
         <div class="summary-section" style="margin-top:0;">
-            <label for="paste-area">貼上 LINE 群組內大家的【訂餐明細】</label>
+            <label for="paste-area">貼上 LINE 群組內大家的【訂餐明細】（或直接從試算表載入）</label>
             <textarea id="paste-area" class="summary-textarea" placeholder="可以直接整段貼上多位同事的訂餐訊息，例如：&#10;【訂餐明細】王小明&#10;1. [鍋類] 雪花牛 ($220)&#10;   └ 韓式泡菜 / 飯&#10;----------------&#10;總金額：$220"></textarea>
             <div class="summary-actions">
+                <button class="btn-sheet" id="btn-load-sheet" onclick="loadTodayOrdersFromSheet()">從表單載入今日訂單</button>
                 <button class="btn-primary-small" onclick="summarizeOrders()">開始彙整計算</button>
                 <button class="btn-secondary" onclick="copySummary()">複製彙整結果</button>
                 <button class="btn-secondary" style="background:#94a3b8;" onclick="clearSummary()">清空</button>
@@ -439,16 +443,16 @@
                 { id: "a10", subGroup: "鍋物單點", name: "豆皮", desc: "單點配料", basePrice: 20, hasMeat: false, flavors: [] }
             ],
             bento: [
-                { id: "b1", name: "三杯紹興雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "三杯紹興", surcharge: 0 }] },
-                { id: "b2", name: "黃檸青梅雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "黃檸青梅", surcharge: 0 }] },
-                { id: "b3", name: "肉骨茶軟骨便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "肉骨茶軟骨", surcharge: 0 }] },
-                { id: "b4", name: "今日特餐", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "今日特餐", surcharge: 0 }] },
-                { id: "b5", name: "冷豆腐便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "冷豆腐", surcharge: 0 }] },
-                { id: "b6", name: "三杯豆包便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "三杯豆包", surcharge: 0 }] },
-                { id: "b7", name: "炸豬排便當", desc: "固定主餐", basePrice: 130, hasMeat: false, flavors: [{ name: "炸豬排", surcharge: 0 }] },
-                { id: "b8", name: "烤鮭魚便當", desc: "固定主餐", basePrice: 180, hasMeat: false, flavors: [{ name: "烤鮭魚", surcharge: 0 }] },
-                { id: "b9", name: "鱸魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "鱸魚", surcharge: 0 }] },
-                { id: "b10", name: "鯖魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "鯖魚", surcharge: 0 }] },
+                { id: "b1", name: "三杯紹興雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b2", name: "黃檸青梅雞便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b3", name: "肉骨茶軟骨便當", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b4", name: "今日特餐", desc: "固定主餐", basePrice: 120, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b5", name: "冷豆腐便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b6", name: "三杯豆包便當", desc: "固定主餐", basePrice: 100, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b7", name: "炸豬排便當", desc: "固定主餐", basePrice: 130, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b8", name: "烤鮭魚便當", desc: "固定主餐", basePrice: 180, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b9", name: "鱸魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
+                { id: "b10", name: "鯖魚便當", desc: "固定主餐", basePrice: 150, hasMeat: false, flavors: [{ name: "", surcharge: 0 }] },
                 {
                     id: "b11",
                     name: "招牌麻辣便當",
@@ -813,7 +817,99 @@
             }
         }
 
-        /* --- 3. 團購明細貼上彙整 --- */
+        /* --- 3. 團購明細貼上彙整 & Google Sheets 自動載入 --- */
+        function getTaipeiDateKey() {
+            const parts = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Taipei",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).formatToParts(new Date());
+            const y = parts.find(p => p.type === "year").value;
+            const m = parts.find(p => p.type === "month").value;
+            const d = parts.find(p => p.type === "day").value;
+            return `${y}-${m}-${d}`;
+        }
+
+        function renderSummaryOutput(dateLabel, personTotalsMap, itemCounts, grandTotal) {
+            const resultEl = document.getElementById("summary-result");
+            const personEntries = Array.from(personTotalsMap.entries());
+
+            let out = `📊 團購彙整結果（${dateLabel}｜共 ${personEntries.length} 人）\n`;
+            out += `================\n【品項統計】\n`;
+            Object.entries(itemCounts)
+                .sort((a, b) => b[1] - a[1])
+                .forEach(([k, v]) => {
+                    out += `• ${k} × ${v}\n`;
+                });
+
+            out += `\n【個人金額】\n`;
+            personEntries.forEach(([name, total]) => {
+                out += `• ${name}：$${total}\n`;
+            });
+            out += `================\n💰 總金額：$${grandTotal}`;
+
+            lastSummaryText = out;
+            resultEl.innerText = out;
+            resultEl.style.display = "block";
+        }
+
+        async function loadTodayOrdersFromSheet() {
+            if (!GAS_WEB_APP_URL) {
+                alert("尚未設定 GAS_WEB_APP_URL！");
+                return;
+            }
+            const btn = document.getElementById("btn-load-sheet");
+            const dateKey = getTaipeiDateKey();
+            btn.disabled = true;
+            btn.innerText = "載入中...";
+
+            try {
+                const url = `${GAS_WEB_APP_URL}?date=${encodeURIComponent(dateKey)}&_t=${Date.now()}`;
+                const res = await fetch(url, { method: "GET" });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || "讀取失敗");
+
+                const orders = Array.isArray(data.orders) ? data.orders : [];
+                if (orders.length === 0) {
+                    alert(`${dateKey} 尚無已送出的訂單。`);
+                    return;
+                }
+
+                const itemCounts = {};
+                const personTotals = new Map();
+                let grandTotal = 0;
+
+                orders.forEach(order => {
+                    const name = (order.name || "未填寫姓名").trim();
+                    const items = Array.isArray(order.items) ? order.items : [];
+                    let orderSum = 0;
+
+                    items.forEach(it => {
+                        const price = Number(it.price || 0);
+                        orderSum += price;
+                        const details = [it.meat, it.flavor, it.staple, it.note ? `備註：${it.note}` : ""]
+                            .filter(Boolean)
+                            .join(" / ");
+                        const key = details ? `${it.name}（${details}）` : it.name;
+                        itemCounts[key] = (itemCounts[key] || 0) + 1;
+                    });
+
+                    const finalSum = orderSum > 0 ? orderSum : Number(order.total || 0);
+                    personTotals.set(name, (personTotals.get(name) || 0) + finalSum);
+                    grandTotal += finalSum;
+                });
+
+                renderSummaryOutput(dateKey, personTotals, itemCounts, grandTotal);
+            } catch (err) {
+                alert(`從表單載入失敗：${err.message}\n請確認 GAS 已建立新版本部署且權限為「所有人」。`);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "從表單載入今日訂單";
+            }
+        }
+
         function summarizeOrders() {
             const raw = document.getElementById("paste-area").value.trim();
             const resultEl = document.getElementById("summary-result");
@@ -824,7 +920,7 @@
 
             const blocks = raw.split("【訂餐明細】").map(b => b.trim()).filter(Boolean);
             const itemCounts = {};
-            const personTotals = [];
+            const personTotals = new Map();
             let grandTotal = 0;
 
             blocks.forEach(block => {
@@ -851,33 +947,20 @@
                     }
                 }
                 grandTotal += personSum;
-                personTotals.push({ name: personName, total: personSum });
+                personTotals.set(personName, (personTotals.get(personName) || 0) + personSum);
             });
 
-            if (personTotals.length === 0) {
+            if (personTotals.size === 0) {
                 alert("無法辨識訂單格式，請確認貼上的文字包含「【訂餐明細】」。");
                 return;
             }
 
-            let out = `📊 團購彙整結果（共 ${personTotals.length} 人）\n`;
-            out += `================\n【品項統計】\n`;
-            Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
-                out += `• ${k} × ${v}\n`;
-            });
-            out += `\n【個人金額】\n`;
-            personTotals.forEach(p => {
-                out += `• ${p.name}：$${p.total}\n`;
-            });
-            out += `================\n💰 總金額：$${grandTotal}`;
-
-            lastSummaryText = out;
-            resultEl.innerText = out;
-            resultEl.style.display = "block";
+            renderSummaryOutput(getTaipeiDateKey(), personTotals, itemCounts, grandTotal);
         }
 
         function copySummary() {
             if (!lastSummaryText) {
-                alert("請先按「開始彙整計算」產生結果喔！");
+                alert("請先按「從表單載入今日訂單」或「開始彙整計算」產生結果喔！");
                 return;
             }
             navigator.clipboard.writeText(lastSummaryText).then(() => {
